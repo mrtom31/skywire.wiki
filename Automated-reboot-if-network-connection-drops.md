@@ -81,16 +81,17 @@ Now you proceed to distribute the rsa public key of the manager into the seconda
 #!/bin/bash
 USERNAME=root
 HOSTS="192.168.0.3 192.168.0.4 192.168.0.5 192.168.0.6 192.168.0.7 192.168.0.8 192.168.0.9"
-if ping -W5 -i0.5 -c 1 &> /dev/null
-    then
-        echo 1
-	echo "No connection to host" ${HOSTNAME}
-        echo "Could not exchange RSA key, proceeding."
-    else
-	echo "ping received from" ${HOSTNAME}
-        echo "Exchange RSA key"
-        cat ~/.ssh/id_rsa.pub | ssh ${USERNAME}@{HOSTNAME} "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
-    fi
+for HOSTNAME in ${HOSTS} ; do
+    if ping -W5 -i0.5 -c 1 &> /dev/null
+        then
+	    echo 1
+	    echo "No connection to host" ${HOSTNAME}
+	    echo "Could not exchange RSA key, proceeding."
+        else
+ 	    echo "ping received from" ${HOSTNAME}
+	    echo "Exchange RSA key"
+	    cat ~/.ssh/id_rsa.pub | ssh ${USERNAME}@${HOSTNAME} "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+        fi
 done
 ```
 Save via ctrl+x and y. The make it executable via `chmod +x rsa_dist.sh` and execute it via `./rsa_dist.sh`.
